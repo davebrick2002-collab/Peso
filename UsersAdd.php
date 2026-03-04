@@ -1,0 +1,270 @@
+<?php
+
+namespace PHPMaker2024\PESO_FINAL;
+
+// Page object
+$UsersAdd = &$Page;
+?>
+<script>
+var currentTable = <?= JsonEncode($Page->toClientVar()) ?>;
+ew.deepAssign(ew.vars, { tables: { users: currentTable } });
+var currentPageID = ew.PAGE_ID = "add";
+var currentForm;
+var fusersadd;
+loadjs.ready(["wrapper", "head"], function () {
+    let $ = jQuery;
+    let fields = currentTable.fields;
+
+    // Form object
+    let form = new ew.FormBuilder()
+        .setId("fusersadd")
+        .setPageId("add")
+
+        // Add fields
+        .setFields([
+            ["_username", [fields._username.visible && fields._username.required ? ew.Validators.required(fields._username.caption) : null], fields._username.isInvalid],
+            ["_password", [fields._password.visible && fields._password.required ? ew.Validators.required(fields._password.caption) : null], fields._password.isInvalid],
+            ["name", [fields.name.visible && fields.name.required ? ew.Validators.required(fields.name.caption) : null], fields.name.isInvalid],
+            ["_email", [fields._email.visible && fields._email.required ? ew.Validators.required(fields._email.caption) : null], fields._email.isInvalid],
+            ["userlevelid", [fields.userlevelid.visible && fields.userlevelid.required ? ew.Validators.required(fields.userlevelid.caption) : null], fields.userlevelid.isInvalid],
+            ["active", [fields.active.visible && fields.active.required ? ew.Validators.required(fields.active.caption) : null], fields.active.isInvalid]
+        ])
+
+        // Form_CustomValidate
+        .setCustomValidate(
+            function (fobj) { // DO NOT CHANGE THIS LINE! (except for adding "async" keyword)!
+                    // Your custom validation code in JAVASCRIPT here, return false if invalid.
+                    return true;
+                }
+        )
+
+        // Use JavaScript validation or not
+        .setValidateRequired(ew.CLIENT_VALIDATE)
+
+        // Dynamic selection lists
+        .setLists({
+            "userlevelid": <?= $Page->userlevelid->toClientList($Page) ?>,
+            "active": <?= $Page->active->toClientList($Page) ?>,
+        })
+        .build();
+    window[form.id] = form;
+    currentForm = form;
+    loadjs.done(form.id);
+});
+</script>
+<script>
+loadjs.ready("head", function () {
+    // Client script
+    $(document).ready(function() {
+        // Function to restrict userlevel options for staff
+        function restrictStaffOptions() {
+            var selectBox = document.getElementById('x_userlevelid');
+            if (!selectBox) return;
+
+            // Remove all options except 2 and 3
+            for (var i = selectBox.options.length - 1; i >= 0; i--) {
+                var val = selectBox.options[i].value;
+                if (val !== "" && val !== "2" && val !== "3") {
+                    selectBox.remove(i);
+                }
+            }
+
+            // Set default to Job Seeker
+            if (selectBox.value === "") {
+                selectBox.value = "2";
+            }
+
+            // Add staff notice
+            if (!document.getElementById('staff-restrict-notice')) {
+                var notice = '<div id="staff-restrict-notice" class="alert alert-info mb-3">' +
+                            '<i class="fas fa-user-shield me-2"></i>' +
+                            '<strong>Staff Restriction:</strong> You can only create Job Seeker (2) or Employer (3) accounts.' +
+                            '</div>';
+                var form = document.querySelector('.ewForm');
+                if (form) {
+                    form.insertAdjacentHTML('afterbegin', notice);
+                }
+            }
+        }
+
+        // Apply restrictions
+        restrictStaffOptions();
+        setTimeout(restrictStaffOptions, 300);
+        setTimeout(restrictStaffOptions, 1000);
+    });
+
+    // Form validation
+    function fusersaddForm_CustomValidate(fobj) {
+        var selectBox = document.getElementById('x_userlevelid');
+        if (selectBox && selectBox.value) {
+            if (selectBox.value !== "2" && selectBox.value !== "3") {
+                alert('Staff can only create Job Seeker (2) or Employer (3) accounts.');
+                selectBox.focus();
+                return false;
+            }
+        }
+        return true;
+    }
+});
+</script>
+<?php $Page->showPageHeader(); ?>
+<?php
+$Page->showMessage();
+?>
+<form name="fusersadd" id="fusersadd" class="<?= $Page->FormClassName ?>" action="<?= CurrentPageUrl(false) ?>" method="post" novalidate autocomplete="off">
+<?php if (Config("CHECK_TOKEN")) { ?>
+<input type="hidden" name="<?= $TokenNameKey ?>" value="<?= $TokenName ?>"><!-- CSRF token name -->
+<input type="hidden" name="<?= $TokenValueKey ?>" value="<?= $TokenValue ?>"><!-- CSRF token value -->
+<?php } ?>
+<input type="hidden" name="t" value="users">
+<input type="hidden" name="action" id="action" value="insert">
+<input type="hidden" name="modal" value="<?= (int)$Page->IsModal ?>">
+<?php if (IsJsonResponse()) { ?>
+<input type="hidden" name="json" value="1">
+<?php } ?>
+<input type="hidden" name="<?= $Page->OldKeyName ?>" value="<?= $Page->OldKey ?>">
+<div class="ew-add-div"><!-- page* -->
+<?php if ($Page->_username->Visible) { // username ?>
+    <div id="r__username"<?= $Page->_username->rowAttributes() ?>>
+        <label id="elh_users__username" for="x__username" class="<?= $Page->LeftColumnClass ?>"><?= $Page->_username->caption() ?><?= $Page->_username->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div<?= $Page->_username->cellAttributes() ?>>
+<span id="el_users__username">
+<input type="<?= $Page->_username->getInputTextType() ?>" name="x__username" id="x__username" data-table="users" data-field="x__username" value="<?= $Page->_username->EditValue ?>" size="30" maxlength="100" placeholder="<?= HtmlEncode($Page->_username->getPlaceHolder()) ?>" data-format-pattern="<?= HtmlEncode($Page->_username->formatPattern()) ?>"<?= $Page->_username->editAttributes() ?> aria-describedby="x__username_help">
+<?= $Page->_username->getCustomMessage() ?>
+<div class="invalid-feedback"><?= $Page->_username->getErrorMessage() ?></div>
+</span>
+</div></div>
+    </div>
+<?php } ?>
+<?php if ($Page->_password->Visible) { // password ?>
+    <div id="r__password"<?= $Page->_password->rowAttributes() ?>>
+        <label id="elh_users__password" for="x__password" class="<?= $Page->LeftColumnClass ?>"><?= $Page->_password->caption() ?><?= $Page->_password->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div<?= $Page->_password->cellAttributes() ?>>
+<span id="el_users__password">
+<div class="input-group">
+    <input type="password" name="x__password" id="x__password" autocomplete="new-password" data-table="users" data-field="x__password" size="30" maxlength="255" placeholder="<?= HtmlEncode($Page->_password->getPlaceHolder()) ?>"<?= $Page->_password->editAttributes() ?> aria-describedby="x__password_help">
+    <button type="button" class="btn btn-default ew-toggle-password rounded-end" data-ew-action="password"><i class="fa-solid fa-eye"></i></button>
+</div>
+<?= $Page->_password->getCustomMessage() ?>
+<div class="invalid-feedback"><?= $Page->_password->getErrorMessage() ?></div>
+</span>
+</div></div>
+    </div>
+<?php } ?>
+<?php if ($Page->name->Visible) { // name ?>
+    <div id="r_name"<?= $Page->name->rowAttributes() ?>>
+        <label id="elh_users_name" for="x_name" class="<?= $Page->LeftColumnClass ?>"><?= $Page->name->caption() ?><?= $Page->name->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div<?= $Page->name->cellAttributes() ?>>
+<span id="el_users_name">
+<input type="<?= $Page->name->getInputTextType() ?>" name="x_name" id="x_name" data-table="users" data-field="x_name" value="<?= $Page->name->EditValue ?>" size="30" maxlength="150" placeholder="<?= HtmlEncode($Page->name->getPlaceHolder()) ?>" data-format-pattern="<?= HtmlEncode($Page->name->formatPattern()) ?>"<?= $Page->name->editAttributes() ?> aria-describedby="x_name_help">
+<?= $Page->name->getCustomMessage() ?>
+<div class="invalid-feedback"><?= $Page->name->getErrorMessage() ?></div>
+</span>
+</div></div>
+    </div>
+<?php } ?>
+<?php if ($Page->_email->Visible) { // email ?>
+    <div id="r__email"<?= $Page->_email->rowAttributes() ?>>
+        <label id="elh_users__email" for="x__email" class="<?= $Page->LeftColumnClass ?>"><?= $Page->_email->caption() ?><?= $Page->_email->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div<?= $Page->_email->cellAttributes() ?>>
+<span id="el_users__email">
+<input type="<?= $Page->_email->getInputTextType() ?>" name="x__email" id="x__email" data-table="users" data-field="x__email" value="<?= $Page->_email->EditValue ?>" size="30" maxlength="150" placeholder="<?= HtmlEncode($Page->_email->getPlaceHolder()) ?>" data-format-pattern="<?= HtmlEncode($Page->_email->formatPattern()) ?>"<?= $Page->_email->editAttributes() ?> aria-describedby="x__email_help">
+<?= $Page->_email->getCustomMessage() ?>
+<div class="invalid-feedback"><?= $Page->_email->getErrorMessage() ?></div>
+</span>
+</div></div>
+    </div>
+<?php } ?>
+<?php if ($Page->userlevelid->Visible) { // userlevelid ?>
+    <div id="r_userlevelid"<?= $Page->userlevelid->rowAttributes() ?>>
+        <label id="elh_users_userlevelid" for="x_userlevelid" class="<?= $Page->LeftColumnClass ?>"><?= $Page->userlevelid->caption() ?><?= $Page->userlevelid->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div<?= $Page->userlevelid->cellAttributes() ?>>
+<?php if (!$Security->isAdmin() && $Security->isLoggedIn()) { // Non system admin ?>
+<span id="el_users_userlevelid">
+<span class="form-control-plaintext"><?= $Page->userlevelid->getDisplayValue($Page->userlevelid->EditValue) ?></span>
+</span>
+<?php } else { ?>
+<span id="el_users_userlevelid">
+    <select
+        id="x_userlevelid"
+        name="x_userlevelid"
+        class="form-select ew-select<?= $Page->userlevelid->isInvalidClass() ?>"
+        <?php if (!$Page->userlevelid->IsNativeSelect) { ?>
+        data-select2-id="fusersadd_x_userlevelid"
+        <?php } ?>
+        data-table="users"
+        data-field="x_userlevelid"
+        data-value-separator="<?= $Page->userlevelid->displayValueSeparatorAttribute() ?>"
+        data-placeholder="<?= HtmlEncode($Page->userlevelid->getPlaceHolder()) ?>"
+        <?= $Page->userlevelid->editAttributes() ?>>
+        <?= $Page->userlevelid->selectOptionListHtml("x_userlevelid") ?>
+    </select>
+    <?= $Page->userlevelid->getCustomMessage() ?>
+    <div class="invalid-feedback"><?= $Page->userlevelid->getErrorMessage() ?></div>
+<?= $Page->userlevelid->Lookup->getParamTag($Page, "p_x_userlevelid") ?>
+<?php if (!$Page->userlevelid->IsNativeSelect) { ?>
+<script>
+loadjs.ready("fusersadd", function() {
+    var options = { name: "x_userlevelid", selectId: "fusersadd_x_userlevelid" },
+        el = document.querySelector("select[data-select2-id='" + options.selectId + "']");
+    if (!el)
+        return;
+    options.closeOnSelect = !options.multiple;
+    options.dropdownParent = el.closest("#ew-modal-dialog, #ew-add-opt-dialog");
+    if (fusersadd.lists.userlevelid?.lookupOptions.length) {
+        options.data = { id: "x_userlevelid", form: "fusersadd" };
+    } else {
+        options.ajax = { id: "x_userlevelid", form: "fusersadd", limit: ew.LOOKUP_PAGE_SIZE };
+    }
+    options.minimumResultsForSearch = Infinity;
+    options = Object.assign({}, ew.selectOptions, options, ew.vars.tables.users.fields.userlevelid.selectOptions);
+    ew.createSelect(options);
+});
+</script>
+<?php } ?>
+</span>
+<?php } ?>
+</div></div>
+    </div>
+<?php } ?>
+<?php if ($Page->active->Visible) { // active ?>
+    <div id="r_active"<?= $Page->active->rowAttributes() ?>>
+        <label id="elh_users_active" class="<?= $Page->LeftColumnClass ?>"><?= $Page->active->caption() ?><?= $Page->active->Required ? $Language->phrase("FieldRequiredIndicator") : "" ?></label>
+        <div class="<?= $Page->RightColumnClass ?>"><div<?= $Page->active->cellAttributes() ?>>
+<span id="el_users_active">
+<div class="form-check d-inline-block">
+    <input type="checkbox" class="form-check-input<?= $Page->active->isInvalidClass() ?>" data-table="users" data-field="x_active" data-boolean name="x_active" id="x_active" value="1"<?= ConvertToBool($Page->active->CurrentValue) ? " checked" : "" ?><?= $Page->active->editAttributes() ?> aria-describedby="x_active_help">
+    <div class="invalid-feedback"><?= $Page->active->getErrorMessage() ?></div>
+</div>
+<?= $Page->active->getCustomMessage() ?>
+</span>
+</div></div>
+    </div>
+<?php } ?>
+</div><!-- /page* -->
+<?= $Page->IsModal ? '<template class="ew-modal-buttons">' : '<div class="row ew-buttons">' ?><!-- buttons .row -->
+    <div class="<?= $Page->OffsetColumnClass ?>"><!-- buttons offset -->
+<button class="btn btn-primary ew-btn" name="btn-action" id="btn-action" type="submit" form="fusersadd"><?= $Language->phrase("AddBtn") ?></button>
+<?php if (IsJsonResponse()) { ?>
+<button class="btn btn-default ew-btn" name="btn-cancel" id="btn-cancel" type="button" data-bs-dismiss="modal"><?= $Language->phrase("CancelBtn") ?></button>
+<?php } else { ?>
+<button class="btn btn-default ew-btn" name="btn-cancel" id="btn-cancel" type="button" form="fusersadd" data-href="<?= HtmlEncode(GetUrl($Page->getReturnUrl())) ?>"><?= $Language->phrase("CancelBtn") ?></button>
+<?php } ?>
+    </div><!-- /buttons offset -->
+<?= $Page->IsModal ? "</template>" : "</div>" ?><!-- /buttons .row -->
+</form>
+<?php
+$Page->showPageFooter();
+echo GetDebugMessage();
+?>
+<script>
+// Field event handlers
+loadjs.ready("head", function() {
+    ew.addEventHandlers("users");
+});
+</script>
+<script>
+loadjs.ready("load", function () {
+    // Write your table-specific startup script here, no need to add script tags.
+});
+</script>
